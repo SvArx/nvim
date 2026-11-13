@@ -233,8 +233,46 @@ vim.lsp.config.rust_analyzer = {
 	},
 }
 
+-- Haskell formatting, code actions, and code lenses
+local haskell_group = vim.api.nvim_create_augroup("HaskellLsp", { clear = true })
+vim.lsp.config('hls', {
+	settings = {
+		haskell = { formattingProvider = "ormolu" },
+	},
+	on_attach = function(client, bufnr)
+		vim.keymap.set({ 'n', 'x' }, '<leader>ca', vim.lsp.buf.code_action,
+			{ buffer = bufnr, desc = "Haskell Code Action" })
+		vim.keymap.set('n', '<leader>cl', vim.lsp.codelens.run,
+			{ buffer = bufnr, desc = "Run Haskell Code Lens" })
+		vim.api.nvim_clear_autocmds({ group = haskell_group, buffer = bufnr })
+		vim.api.nvim_create_autocmd("BufWritePre", {
+			group = haskell_group,
+			buffer = bufnr,
+			callback = function()
+				vim.lsp.buf.format({ bufnr = bufnr, name = "hls", async = false, timeout_ms = 5000 })
+			end,
+		})
+		if client.server_capabilities.codeLensProvider then
+			if vim.lsp.codelens.enable then
+				vim.lsp.codelens.enable(true, { bufnr = bufnr })
+			else
+				-- Neovim 0.11 needs explicit code-lens refreshes.
+				local function refresh_lenses()
+					vim.lsp.codelens.refresh({ bufnr = bufnr })
+				end
+				vim.api.nvim_create_autocmd({ "BufEnter", "InsertLeave", "BufWritePost" }, {
+					group = haskell_group,
+					buffer = bufnr,
+					callback = refresh_lenses,
+				})
+				refresh_lenses()
+			end
+		end
+	end,
+})
+
 -- Enable all LSP servers
-local servers = { "lua_ls", "pyright", "zls", "clangd", "rust_analyzer", "bashls", "elixirls", "ts_ls", "svelte", "gleam" }
+local servers = { "lua_ls", "pyright", "zls", "clangd", "rust_analyzer", "bashls", "elixirls", "ts_ls", "svelte", "gleam", "hls" }
 for _, server in ipairs(servers) do
 	vim.lsp.enable(server)
 end

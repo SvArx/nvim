@@ -70,6 +70,12 @@ Leader key: `,`
 - `]d` - Next diagnostic
 - `,d` - Show diagnostic float
 
+### Haskell
+- Formats on save through HLS using Ormolu.
+- `,ca` - HLS code actions (normal or visual mode).
+- Code lenses appear automatically; `,cl` runs a lens on the current line.
+- Requires `haskell-language-server-wrapper` on your PATH.
+
 ### File Explorer
 - `,e` - Toggle nvim-tree
 
