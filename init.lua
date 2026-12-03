@@ -245,13 +245,9 @@ vim.lsp.config('hls', {
 		vim.keymap.set('n', '<leader>cl', vim.lsp.codelens.run,
 			{ buffer = bufnr, desc = "Run Haskell Code Lens" })
 		vim.api.nvim_clear_autocmds({ group = haskell_group, buffer = bufnr })
-		vim.api.nvim_create_autocmd("BufWritePre", {
-			group = haskell_group,
-			buffer = bufnr,
-			callback = function()
-				vim.lsp.buf.format({ bufnr = bufnr, name = "hls", async = false, timeout_ms = 5000 })
-			end,
-		})
+		vim.keymap.set('n', '<leader>cf', function()
+			vim.lsp.buf.format({ bufnr = bufnr, name = "hls", async = false, timeout_ms = 5000 })
+		end, { buffer = bufnr, desc = "Format Haskell" })
 		if client.server_capabilities.codeLensProvider then
 			if vim.lsp.codelens.enable then
 				vim.lsp.codelens.enable(true, { bufnr = bufnr })
@@ -332,6 +328,10 @@ vim.keymap.set('n', '[d', vim.diagnostic.goto_prev, { desc = "Previous Diagnosti
 vim.keymap.set('n', ']d', vim.diagnostic.goto_next, { desc = "Next Diagnostic" })
 vim.keymap.set('n', '<leader>d', vim.diagnostic.open_float, { desc = "Show Diagnostic" })
 
+-- Tab Keymaps
+vim.keymap.set('n', '<PageDown>', 'gt', { desc = "Next Tab" })
+vim.keymap.set('n', '<PageUp>', 'gT', { desc = "Previous Tab" })
+
 -- General Vim features
 vim.opt.autoread = true
 vim.opt.updatetime = 5000  -- Check for file changes after 5 seconds of inactivity
@@ -339,6 +339,12 @@ vim.api.nvim_create_autocmd({ "FocusGained", "BufEnter", "CursorHold", "CursorHo
 	pattern = "*",
 	command = "if mode() != 'c' | checktime | endif",
 })
+-- Poll every second so external changes are picked up without moving the cursor
+vim.fn.timer_start(1000, function()
+	if vim.fn.mode() ~= 'c' and vim.fn.getcmdwintype() == '' then
+		vim.cmd('silent! checktime')
+	end
+end, { ['repeat'] = -1 })
 
 vim.cmd.colorscheme("everforest")
 

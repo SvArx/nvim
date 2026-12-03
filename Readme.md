@@ -70,8 +70,12 @@ Leader key: `,`
 - `]d` - Next diagnostic
 - `,d` - Show diagnostic float
 
+### Tabs
+- `PageDown` - Next tab
+- `PageUp` - Previous tab
+
 ### Haskell
-- Formats on save through HLS using Ormolu.
+- `,cf` - Format the buffer through HLS using Ormolu (no format on save).
 - `,ca` - HLS code actions (normal or visual mode).
 - Code lenses appear automatically; `,cl` runs a lens on the current line.
 - Requires `haskell-language-server-wrapper` on your PATH.
