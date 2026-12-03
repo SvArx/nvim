@@ -77,6 +77,17 @@ require("lazy").setup({
 
 	-- Treesitter for syntax highlighting
 	{ 'nvim-treesitter/nvim-treesitter', build = ':TSUpdate' },
+
+	-- Lean 4 (LSP, infoview, unicode abbreviations)
+	{
+		'Julian/lean.nvim',
+		event = { 'BufReadPre *.lean', 'BufNewFile *.lean' },
+		init = function()
+			vim.g.lean_config = {
+				mappings = true, -- <LocalLeader> mappings, e.g. \i toggles the infoview
+			}
+		end,
+	},
 })
 
 -----------------------------------------------------------------------------------------------------
